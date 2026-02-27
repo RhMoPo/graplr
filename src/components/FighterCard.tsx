@@ -1,24 +1,24 @@
 import React from 'react'
-import { View, Text, Image, StyleSheet } from 'react-native'
-import { Profile } from '../types/database'
+import { View, Text, StyleSheet } from 'react-native'
+import { Profile, ProfilePhoto } from '../types/database'
 import { WEIGHT_CLASS_LABELS } from '../constants'
 import BeltBadge from './BeltBadge'
+import PhotoCarousel from './PhotoCarousel'
 
 interface FighterCardProps {
   profile: Profile
+  photos?: ProfilePhoto[]
   distance?: number
 }
 
-export default function FighterCard({ profile, distance }: FighterCardProps) {
+export default function FighterCard({ profile, photos, distance }: FighterCardProps) {
   return (
     <View style={styles.card}>
-      {profile.avatar_url ? (
-        <Image source={{ uri: profile.avatar_url }} style={styles.photo} />
-      ) : (
-        <View style={styles.photoPlaceholder}>
-          <Text style={styles.placeholderIcon}>?</Text>
-        </View>
-      )}
+      <PhotoCarousel
+        photos={photos ?? []}
+        avatarUrl={profile.avatar_url}
+        displayName={profile.display_name}
+      />
       <View style={styles.info}>
         <Text style={styles.name}>{profile.display_name}</Text>
         <View style={styles.row}>
@@ -53,22 +53,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 8,
     elevation: 8,
-  },
-  photo: {
-    width: '100%',
-    height: 360,
-    resizeMode: 'cover',
-  },
-  photoPlaceholder: {
-    width: '100%',
-    height: 360,
-    backgroundColor: '#2A2A2A',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  placeholderIcon: {
-    fontSize: 64,
-    color: '#9CA3AF',
   },
   info: {
     padding: 16,

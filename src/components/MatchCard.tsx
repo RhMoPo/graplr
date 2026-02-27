@@ -7,9 +7,10 @@ import BeltBadge from './BeltBadge'
 interface MatchCardProps {
   match: MatchWithDetails
   onPress: () => void
+  onLongPress?: () => void
 }
 
-export default function MatchCard({ match, onPress }: MatchCardProps) {
+export default function MatchCard({ match, onPress, onLongPress }: MatchCardProps) {
   const { opponent, lastMessage } = match
 
   const formatTime = (dateStr: string) => {
@@ -25,7 +26,7 @@ export default function MatchCard({ match, onPress }: MatchCardProps) {
   }
 
   return (
-    <Pressable style={styles.container} onPress={onPress}>
+    <Pressable style={styles.container} onPress={onPress} onLongPress={onLongPress}>
       {opponent.avatar_url ? (
         <Image source={{ uri: opponent.avatar_url }} style={styles.avatar} />
       ) : (

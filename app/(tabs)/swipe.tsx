@@ -71,14 +71,9 @@ export default function SwipeScreen() {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title}>Graplr</Text>
-        <View style={styles.headerActions}>
-          <Pressable style={styles.filterButton} onPress={() => setShowFilters(true)}>
-            <Text style={styles.filterText}>Filter</Text>
-          </Pressable>
-          <Pressable style={styles.logoutButton} onPress={() => useAuthStore.getState().signOut()}>
-            <Text style={styles.logoutText}>Log Out</Text>
-          </Pressable>
-        </View>
+        <Pressable style={styles.filterButton} onPress={() => setShowFilters(true)}>
+          <Text style={styles.filterText}>Filter</Text>
+        </Pressable>
       </View>
 
       <View style={styles.cardContainer}>
@@ -191,10 +186,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#FFFFFF',
   },
-  headerActions: {
-    flexDirection: 'row',
-    gap: 8,
-  },
   filterButton: {
     paddingHorizontal: 16,
     paddingVertical: 8,
@@ -206,19 +197,6 @@ const styles = StyleSheet.create({
   filterText: {
     fontSize: 14,
     color: '#FFFFFF',
-    fontWeight: '600',
-  },
-  logoutButton: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    backgroundColor: '#2A2A2A',
-    borderRadius: 20,
-    minHeight: 48,
-    justifyContent: 'center',
-  },
-  logoutText: {
-    fontSize: 14,
-    color: '#9CA3AF',
     fontWeight: '600',
   },
   cardContainer: {

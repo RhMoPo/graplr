@@ -1,18 +1,24 @@
 import { create } from 'zustand'
-import { Profile, ProfileUpdate } from '../types/database'
+import { Profile, ProfileUpdate, ProfilePhoto } from '../types/database'
 import { profileService } from '../services/profileService'
+import { photoService } from '../services/photoService'
 
 interface ProfileState {
   profile: Profile | null
+  photos: ProfilePhoto[]
   isLoading: boolean
   error: string | null
   fetchProfile: () => Promise<void>
   updateProfile: (data: ProfileUpdate) => Promise<void>
-  uploadAvatar: (imageUri: string) => Promise<void>
+  fetchPhotos: () => Promise<void>
+  addPhoto: (imageUri: string, position: number) => Promise<void>
+  deletePhoto: (photoId: string, position: number) => Promise<void>
+  reorderPhotos: (photoIds: string[]) => Promise<void>
 }
 
 export const useProfileStore = create<ProfileState>((set, get) => ({
   profile: null,
+  photos: [],
   isLoading: false,
   error: null,
 
@@ -38,16 +44,51 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
     }
   },
 
-  uploadAvatar: async (imageUri: string) => {
+  fetchPhotos: async () => {
     const { profile } = get()
     if (!profile) return
     set({ isLoading: true, error: null })
     try {
-      const avatarUrl = await profileService.uploadAvatar(profile.id, imageUri)
-      set({
-        profile: { ...profile, avatar_url: avatarUrl },
-        isLoading: false,
-      })
+      const photos = await photoService.getPhotos(profile.id)
+      set({ photos, isLoading: false })
+    } catch (error: any) {
+      set({ error: error.message, isLoading: false })
+    }
+  },
+
+  addPhoto: async (imageUri: string, position: number) => {
+    const { profile } = get()
+    if (!profile) return
+    set({ isLoading: true, error: null })
+    try {
+      await photoService.addPhoto(profile.id, imageUri, position)
+      const photos = await photoService.getPhotos(profile.id)
+      set({ photos, isLoading: false })
+    } catch (error: any) {
+      set({ error: error.message, isLoading: false })
+    }
+  },
+
+  deletePhoto: async (photoId: string, position: number) => {
+    const { profile } = get()
+    if (!profile) return
+    set({ isLoading: true, error: null })
+    try {
+      await photoService.deletePhoto(profile.id, photoId, position)
+      const photos = await photoService.getPhotos(profile.id)
+      set({ photos, isLoading: false })
+    } catch (error: any) {
+      set({ error: error.message, isLoading: false })
+    }
+  },
+
+  reorderPhotos: async (photoIds: string[]) => {
+    const { profile } = get()
+    if (!profile) return
+    set({ isLoading: true, error: null })
+    try {
+      const photos = await photoService.reorderPhotos(profile.id, photoIds)
+      set({ photos, isLoading: false })
     } catch (error: any) {
       set({ error: error.message, isLoading: false })
     }

@@ -52,6 +52,41 @@ export interface Message {
   sender_id: string
   content: string
   created_at: string
+  read_at: string | null
+}
+
+export interface ProfilePhoto {
+  id: string
+  user_id: string
+  photo_url: string
+  position: number
+  created_at: string
+}
+
+export type ProfilePhotoInsert = Omit<ProfilePhoto, 'id' | 'created_at'>
+
+export interface PushToken {
+  id: string
+  user_id: string
+  token: string
+  platform: 'ios' | 'android'
+  created_at: string
+}
+
+export interface BlockedUser {
+  id: string
+  blocker_id: string
+  blocked_id: string
+  created_at: string
+}
+
+export interface Report {
+  id: string
+  reporter_id: string
+  reported_id: string
+  reason: string
+  details: string | null
+  created_at: string
 }
 
 export type ProfileInsert = Omit<Profile, 'created_at' | 'updated_at'>

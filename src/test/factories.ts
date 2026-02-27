@@ -1,9 +1,13 @@
 import {
   Profile,
+  ProfilePhoto,
   Match,
   Message,
   Swipe,
   FilterPreferences,
+  PushToken,
+  BlockedUser,
+  Report,
   Belt,
   WeightClass,
   GiPreference,
@@ -71,6 +75,18 @@ export function createProfile(overrides?: Partial<Profile>): Profile {
   }
 }
 
+export function createProfilePhoto(overrides?: Partial<ProfilePhoto>): ProfilePhoto {
+  const id = nextId()
+  return {
+    id,
+    user_id: nextId(),
+    photo_url: `https://example.com/photos/${id}.jpg`,
+    position: counter % 6,
+    created_at: '2025-01-01T00:00:00Z',
+    ...overrides,
+  }
+}
+
 export function createMatch(overrides?: Partial<Match>): Match {
   return {
     id: nextId(),
@@ -88,6 +104,7 @@ export function createMessage(overrides?: Partial<Message>): Message {
     sender_id: nextId(),
     content: 'Want to roll this weekend?',
     created_at: '2025-01-03T00:00:00Z',
+    read_at: null,
     ...overrides,
   }
 }
@@ -103,6 +120,17 @@ export function createSwipe(overrides?: Partial<Swipe>): Swipe {
   }
 }
 
+export function createPushToken(overrides?: Partial<PushToken>): PushToken {
+  return {
+    id: nextId(),
+    user_id: nextId(),
+    token: `ExponentPushToken[${counter.toString(36).padStart(8, '0')}]`,
+    platform: counter % 2 === 0 ? 'ios' : 'android',
+    created_at: '2025-01-05T00:00:00Z',
+    ...overrides,
+  }
+}
+
 export function createFilterPreferences(
   overrides?: Partial<FilterPreferences>,
 ): FilterPreferences {
@@ -114,6 +142,28 @@ export function createFilterPreferences(
     max_belt: 'black',
     gi_preference: 'both',
     max_distance_km: 50,
+    ...overrides,
+  }
+}
+
+export function createBlockedUser(overrides?: Partial<BlockedUser>): BlockedUser {
+  return {
+    id: nextId(),
+    blocker_id: nextId(),
+    blocked_id: nextId(),
+    created_at: '2025-01-06T00:00:00Z',
+    ...overrides,
+  }
+}
+
+export function createReport(overrides?: Partial<Report>): Report {
+  return {
+    id: nextId(),
+    reporter_id: nextId(),
+    reported_id: nextId(),
+    reason: 'Inappropriate behavior',
+    details: null,
+    created_at: '2025-01-06T00:00:00Z',
     ...overrides,
   }
 }

@@ -50,27 +50,6 @@ export const profileService = {
     return data
   },
 
-  uploadAvatar: async (userId: string, uri: string): Promise<string> => {
-    const ext = uri.split('.').pop() ?? 'jpg'
-    const filePath = `${userId}/avatar.${ext}`
-
-    const response = await fetch(uri)
-    const blob = await response.blob()
-
-    const { error: uploadError } = await supabase.storage
-      .from('avatars')
-      .upload(filePath, blob, { upsert: true, contentType: `image/${ext}` })
-    if (uploadError) throw uploadError
-
-    const { data: { publicUrl } } = supabase.storage
-      .from('avatars')
-      .getPublicUrl(filePath)
-
-    await profileService.update(userId, { avatar_url: publicUrl })
-
-    return publicUrl
-  },
-
   getFilterPreferences: async (userId: string): Promise<FilterPreferences | null> => {
     const { data, error } = await supabase
       .from('filter_preferences')

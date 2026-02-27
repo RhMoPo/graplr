@@ -1,11 +1,13 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Slot, useRouter, useSegments } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { StyleSheet } from 'react-native'
+import * as Notifications from 'expo-notifications'
 import { useAuthStore } from '../src/stores/authStore'
 import { useProfileStore } from '../src/stores/profileStore'
+import { useNotificationStore } from '../src/stores/notificationStore'
 
 export default function RootLayout() {
   const { isAuthenticated, isLoading, initialize } = useAuthStore()
@@ -19,21 +21,37 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (isAuthenticated) {
-      fetchProfile()
+      fetchProfile().then(() => {
+        useNotificationStore.getState().registerAndSave()
+      })
     }
   }, [isAuthenticated])
+
+  useEffect(() => {
+    const subscription = Notifications.addNotificationResponseReceivedListener((response) => {
+      const data = response.notification.request.content.data
+      if (data?.type === 'new_match') {
+        router.push('/(tabs)/matches')
+      } else if (data?.type === 'new_message' && data?.matchId) {
+        router.push(`/chat/${data.matchId}`)
+      }
+    })
+    return () => subscription.remove()
+  }, [])
 
   useEffect(() => {
     if (isLoading) return
 
     const inTabs = segments[0] === '(tabs)'
     const inSetup = segments[0] === 'profile-setup'
+    const inEditProfile = segments[0] === 'edit-profile'
+    const inBlockedUsers = segments[0] === 'blocked-users'
 
-    if (!isAuthenticated && (inTabs || inSetup)) {
+    if (!isAuthenticated && (inTabs || inSetup || inEditProfile || inBlockedUsers)) {
       router.replace('/')
     } else if (isAuthenticated && !profile && !inSetup) {
       router.replace('/profile-setup')
-    } else if (isAuthenticated && profile && !inTabs) {
+    } else if (isAuthenticated && profile && !inTabs && !inEditProfile && !inBlockedUsers) {
       router.replace('/(tabs)/swipe')
     }
   }, [isAuthenticated, isLoading, profile, segments])

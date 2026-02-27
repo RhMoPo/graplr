@@ -90,5 +90,68 @@ describe('messageService', () => {
       )
       expect(mockChannel.subscribe).toHaveBeenCalled()
     })
+
+    it('subscribes to UPDATE events when onMessageUpdate is provided', () => {
+      const onMessage = jest.fn()
+      const onMessageUpdate = jest.fn()
+
+      messageService.subscribeToMessages('match-456', onMessage, onMessageUpdate)
+
+      expect(mockSupabase.channel).toHaveBeenCalledWith('messages:match-456')
+      expect(mockChannel.on).toHaveBeenCalledWith(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'messages',
+          filter: 'match_id=eq.match-456',
+        },
+        expect.any(Function),
+      )
+    })
+  })
+
+  describe('markAsRead', () => {
+    it('updates unread messages for the match', async () => {
+      setMockResult(null)
+
+      await messageService.markAsRead('match-123', 'user-456')
+
+      expect(mockSupabase.from).toHaveBeenCalledWith('messages')
+      const builder = mockSupabase.from.mock.results[0].value
+      expect(builder.update).toHaveBeenCalledWith({ read_at: expect.any(String) })
+      expect(builder.eq).toHaveBeenCalledWith('match_id', 'match-123')
+      expect(builder.neq).toHaveBeenCalledWith('sender_id', 'user-456')
+      expect(builder.is).toHaveBeenCalledWith('read_at', null)
+    })
+  })
+
+  describe('broadcastTyping', () => {
+    it('sends typing event to the correct channel', () => {
+      messageService.broadcastTyping('match-123', 'user-456')
+
+      expect(mockSupabase.channel).toHaveBeenCalledWith('typing:match-123')
+      expect(mockChannel.send).toHaveBeenCalledWith({
+        type: 'broadcast',
+        event: 'typing',
+        payload: { userId: 'user-456' },
+      })
+    })
+  })
+
+  describe('subscribeToTyping', () => {
+    it('sets up broadcast listener for typing events', () => {
+      const callback = jest.fn()
+
+      messageService.subscribeToTyping('match-123', callback)
+
+      expect(mockSupabase.channel).toHaveBeenCalledWith('typing:match-123')
+      expect(mockChannel.on).toHaveBeenCalledWith(
+        'broadcast',
+        { event: 'typing' },
+        expect.any(Function),
+      )
+      expect(mockChannel.subscribe).toHaveBeenCalled()
+    })
   })
 })

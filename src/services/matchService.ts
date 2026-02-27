@@ -86,6 +86,14 @@ export const matchService = {
       .subscribe()
   },
 
+  unmatch: async (matchId: string): Promise<void> => {
+    const { error } = await supabase
+      .from('matches')
+      .delete()
+      .eq('id', matchId)
+    if (error) throw error
+  },
+
   unsubscribeFromMatches: (channel: RealtimeChannel): void => {
     supabase.removeChannel(channel)
   },

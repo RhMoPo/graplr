@@ -38,7 +38,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   web: {
     favicon: './assets/favicon.png',
   },
-  plugins: ['expo-router', 'expo-location', 'expo-image-picker'],
+  plugins: ['expo-router', 'expo-location', 'expo-image-picker', 'expo-notifications'],
   experiments: {
     typedRoutes: true,
   },

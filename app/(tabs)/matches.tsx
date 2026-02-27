@@ -1,8 +1,9 @@
 import { useEffect, useCallback } from 'react'
-import { View, FlatList, StyleSheet } from 'react-native'
+import { View, FlatList, StyleSheet, Alert } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
 import { useMatchStore } from '../../src/stores/matchStore'
+import { useBlockStore } from '../../src/stores/blockStore'
 import { MatchWithDetails } from '../../src/services/matchService'
 import MatchCard from '../../src/components/MatchCard'
 import EmptyState from '../../src/components/EmptyState'
@@ -11,25 +12,47 @@ import LoadingSpinner from '../../src/components/LoadingSpinner'
 export default function MatchesScreen() {
   const router = useRouter()
   const { matches, isLoading, fetchMatches, subscribeToNewMatches, unsubscribe } = useMatchStore()
+  const { blockedUserIds, fetchBlockedUsers } = useBlockStore()
 
   useEffect(() => {
     fetchMatches()
+    fetchBlockedUsers()
     subscribeToNewMatches()
     return () => unsubscribe()
   }, [])
+
+  const filteredMatches = matches.filter((m) => !blockedUserIds.includes(m.opponent.id))
 
   const handleRefresh = useCallback(() => {
     fetchMatches()
   }, [fetchMatches])
 
+  const { unmatch } = useMatchStore()
+
+  const handleLongPress = useCallback((item: MatchWithDetails) => {
+    Alert.alert(
+      `Unmatch from ${item.opponent.display_name}?`,
+      'This will delete your conversation.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Unmatch',
+          style: 'destructive',
+          onPress: () => unmatch(item.id),
+        },
+      ],
+    )
+  }, [unmatch])
+
   const renderItem = useCallback(({ item }: { item: MatchWithDetails }) => (
     <MatchCard
       match={item}
       onPress={() => router.push(`/chat/${item.id}`)}
+      onLongPress={() => handleLongPress(item)}
     />
-  ), [router])
+  ), [router, handleLongPress])
 
-  if (isLoading && matches.length === 0) {
+  if (isLoading && filteredMatches.length === 0) {
     return (
       <SafeAreaView style={styles.container}>
         <LoadingSpinner />
@@ -40,10 +63,10 @@ export default function MatchesScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <FlatList
-        data={matches}
+        data={filteredMatches}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
-        contentContainerStyle={matches.length === 0 ? styles.emptyContainer : undefined}
+        contentContainerStyle={filteredMatches.length === 0 ? styles.emptyContainer : undefined}
         ListEmptyComponent={
           <EmptyState
             title="No matches yet"

@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useRef, useCallback } from 'react'
 import {
   View,
   TextInput,
@@ -11,10 +11,24 @@ import {
 
 interface ChatInputProps {
   onSend: (text: string) => void
+  onTyping?: () => void
 }
 
-export default function ChatInput({ onSend }: ChatInputProps) {
+export default function ChatInput({ onSend, onTyping }: ChatInputProps) {
   const [text, setText] = useState('')
+  const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const handleChangeText = useCallback((value: string) => {
+    setText(value)
+    if (onTyping) {
+      if (!typingTimeoutRef.current) {
+        onTyping()
+        typingTimeoutRef.current = setTimeout(() => {
+          typingTimeoutRef.current = null
+        }, 2000)
+      }
+    }
+  }, [onTyping])
 
   const handleSend = () => {
     const trimmed = text.trim()
@@ -32,7 +46,7 @@ export default function ChatInput({ onSend }: ChatInputProps) {
         <TextInput
           style={styles.input}
           value={text}
-          onChangeText={setText}
+          onChangeText={handleChangeText}
           placeholder="Type a message..."
           placeholderTextColor="#9CA3AF"
           multiline

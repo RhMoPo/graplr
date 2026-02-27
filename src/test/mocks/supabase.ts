@@ -13,6 +13,7 @@ function createQueryBuilder() {
     delete: jest.fn().mockReturnThis(),
     eq: jest.fn().mockReturnThis(),
     neq: jest.fn().mockReturnThis(),
+    is: jest.fn().mockReturnThis(),
     in: jest.fn().mockReturnThis(),
     or: jest.fn().mockReturnThis(),
     order: jest.fn().mockReturnThis(),
@@ -44,6 +45,7 @@ const mockSubscription = {
 const mockChannel = {
   on: jest.fn().mockReturnThis(),
   subscribe: jest.fn().mockReturnThis(),
+  send: jest.fn().mockResolvedValue('ok'),
 }
 
 export const mockSupabase = {
@@ -62,6 +64,7 @@ export const mockSupabase = {
     from: jest.fn(() => ({
       upload: jest.fn(() => Promise.resolve({ error: null })),
       getPublicUrl: jest.fn(() => ({ data: { publicUrl: 'https://example.com/avatar.jpg' } })),
+      remove: jest.fn(() => Promise.resolve({ error: null })),
     })),
   },
   channel: jest.fn(() => mockChannel),
@@ -93,6 +96,7 @@ export function resetMocks() {
   mockSupabase.removeChannel.mockClear()
   mockChannel.on.mockClear()
   mockChannel.subscribe.mockClear()
+  mockChannel.send.mockClear()
 }
 
 export { mockChannel, mockSubscription }

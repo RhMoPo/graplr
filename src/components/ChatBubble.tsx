@@ -15,7 +15,14 @@ export default function ChatBubble({ message, isSender }: ChatBubbleProps) {
     <View style={[styles.row, isSender ? styles.rowRight : styles.rowLeft]}>
       <View style={[styles.bubble, isSender ? styles.senderBubble : styles.receiverBubble]}>
         <Text style={styles.text}>{message.content}</Text>
-        <Text style={styles.timestamp}>{timeStr}</Text>
+        <View style={styles.meta}>
+          <Text style={styles.timestamp}>{timeStr}</Text>
+          {isSender && (
+            <Text style={styles.receipt}>
+              {message.read_at ? '\u2713\u2713' : '\u2713'}
+            </Text>
+          )}
+        </View>
       </View>
     </View>
   )
@@ -51,10 +58,19 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     lineHeight: 20,
   },
+  meta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-end',
+    marginTop: 4,
+    gap: 4,
+  },
   timestamp: {
     fontSize: 11,
     color: 'rgba(255,255,255,0.6)',
-    marginTop: 4,
-    alignSelf: 'flex-end',
+  },
+  receipt: {
+    fontSize: 11,
+    color: 'rgba(255,255,255,0.8)',
   },
 })

@@ -54,6 +54,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   signOut: async () => {
     set({ isLoading: true })
     try {
+      // Clean up push token before signing out
+      const { useNotificationStore } = require('./notificationStore')
+      await useNotificationStore.getState().cleanup()
       await authService.signOut()
       set({ user: null, session: null, isAuthenticated: false, isLoading: false })
     } catch (error) {

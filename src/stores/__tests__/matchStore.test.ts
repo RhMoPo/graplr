@@ -6,6 +6,7 @@ import { createMatch, createProfile, createMessage } from '../../test/factories'
 jest.mock('../../services/matchService', () => ({
   matchService: {
     getMatches: jest.fn(),
+    unmatch: jest.fn(),
     subscribeToNewMatches: jest.fn(),
     unsubscribeFromMatches: jest.fn(),
   },
@@ -65,6 +66,47 @@ describe('matchStore', () => {
       await useMatchStore.getState().fetchMatches()
 
       expect(mockedMatchService.getMatches).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('unmatch', () => {
+    it('removes match from state on success', async () => {
+      const opponent = createProfile()
+      const match1 = {
+        ...createMatch({ id: 'match-1', user1_id: 'user-1', user2_id: opponent.id }),
+        opponent,
+        lastMessage: createMessage(),
+      }
+      const match2 = {
+        ...createMatch({ id: 'match-2', user1_id: 'user-1', user2_id: opponent.id }),
+        opponent,
+        lastMessage: null,
+      }
+      useMatchStore.setState({ matches: [match1, match2] })
+      mockedMatchService.unmatch.mockResolvedValue(undefined)
+
+      await useMatchStore.getState().unmatch('match-1')
+
+      const state = useMatchStore.getState()
+      expect(state.matches).toHaveLength(1)
+      expect(state.matches[0].id).toBe('match-2')
+      expect(mockedMatchService.unmatch).toHaveBeenCalledWith('match-1')
+    })
+
+    it('keeps state unchanged on error', async () => {
+      const opponent = createProfile()
+      const match1 = {
+        ...createMatch({ id: 'match-1', user1_id: 'user-1', user2_id: opponent.id }),
+        opponent,
+        lastMessage: null,
+      }
+      useMatchStore.setState({ matches: [match1] })
+      mockedMatchService.unmatch.mockRejectedValue(new Error('fail'))
+
+      await useMatchStore.getState().unmatch('match-1')
+
+      const state = useMatchStore.getState()
+      expect(state.matches).toHaveLength(1)
     })
   })
 

@@ -17,6 +17,7 @@ import * as Location from 'expo-location'
 import { Belt, WeightClass, GiPreference, ProfileInsert } from '../src/types/database'
 import { BELT_COLORS, BELT_ORDER, WEIGHT_CLASS_LABELS, WEIGHT_CLASS_ORDER } from '../src/constants'
 import { profileService } from '../src/services/profileService'
+import { photoService } from '../src/services/photoService'
 import { useAuthStore } from '../src/stores/authStore'
 import { useProfileStore } from '../src/stores/profileStore'
 
@@ -102,7 +103,7 @@ export default function ProfileSetupScreen() {
       await profileService.create(profileData)
 
       if (avatarUri) {
-        await profileService.uploadAvatar(user.id, avatarUri)
+        await photoService.addPhoto(user.id, avatarUri, 0)
       }
 
       await fetchProfile()

@@ -52,9 +52,32 @@ jest.mock('expo-constants', () => ({
       extra: {
         supabaseUrl: 'https://test.supabase.co',
         supabaseAnonKey: 'test-key',
+        eas: {
+          projectId: 'test-project-id',
+        },
       },
     },
   },
+}))
+
+// Mock expo-notifications
+jest.mock('expo-notifications', () => ({
+  setNotificationHandler: jest.fn(),
+  getPermissionsAsync: jest.fn(() => Promise.resolve({ status: 'granted' })),
+  requestPermissionsAsync: jest.fn(() => Promise.resolve({ status: 'granted' })),
+  getExpoPushTokenAsync: jest.fn(() => Promise.resolve({ data: 'ExponentPushToken[test-token]' })),
+  setNotificationChannelAsync: jest.fn(() => Promise.resolve()),
+  addNotificationResponseReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
+  AndroidImportance: {
+    MAX: 5,
+  },
+}))
+
+// Mock expo-device — use let so tests can override isDevice
+const _mockDeviceState = { isDevice: true }
+jest.mock('expo-device', () => ({
+  get isDevice() { return _mockDeviceState.isDevice },
+  set isDevice(v: boolean) { _mockDeviceState.isDevice = v },
 }))
 
 // Mock react-native-reanimated

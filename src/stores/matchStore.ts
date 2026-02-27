@@ -8,6 +8,7 @@ interface MatchState {
   matches: MatchWithDetails[]
   isLoading: boolean
   fetchMatches: () => Promise<void>
+  unmatch: (matchId: string) => Promise<void>
   subscribeToNewMatches: () => void
   unsubscribe: () => void
 }
@@ -27,6 +28,17 @@ export const useMatchStore = create<MatchState>((set, get) => ({
       set({ matches, isLoading: false })
     } catch {
       set({ isLoading: false })
+    }
+  },
+
+  unmatch: async (matchId: string) => {
+    try {
+      await matchService.unmatch(matchId)
+      set((state) => ({
+        matches: state.matches.filter((m) => m.id !== matchId),
+      }))
+    } catch {
+      // silently fail
     }
   },
 

@@ -37,8 +37,22 @@ export const messageService = {
     return data
   },
 
-  subscribeToMessages: (matchId: string, onMessage: (message: Message) => void): RealtimeChannel => {
-    return supabase
+  markAsRead: async (matchId: string, userId: string): Promise<void> => {
+    const { error } = await supabase
+      .from('messages')
+      .update({ read_at: new Date().toISOString() })
+      .eq('match_id', matchId)
+      .neq('sender_id', userId)
+      .is('read_at', null)
+    if (error) throw error
+  },
+
+  subscribeToMessages: (
+    matchId: string,
+    onMessage: (message: Message) => void,
+    onMessageUpdate?: (message: Message) => void,
+  ): RealtimeChannel => {
+    let channel = supabase
       .channel(`messages:${matchId}`)
       .on(
         'postgres_changes',
@@ -50,10 +64,45 @@ export const messageService = {
         },
         (payload) => onMessage(payload.new as Message),
       )
-      .subscribe()
+
+    if (onMessageUpdate) {
+      channel = channel.on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'messages',
+          filter: `match_id=eq.${matchId}`,
+        },
+        (payload) => onMessageUpdate(payload.new as Message),
+      )
+    }
+
+    return channel.subscribe()
   },
 
   unsubscribeFromMessages: (channel: RealtimeChannel): void => {
+    supabase.removeChannel(channel)
+  },
+
+  broadcastTyping: (matchId: string, userId: string): void => {
+    supabase.channel(`typing:${matchId}`).send({
+      type: 'broadcast',
+      event: 'typing',
+      payload: { userId },
+    })
+  },
+
+  subscribeToTyping: (matchId: string, onTyping: (userId: string) => void): RealtimeChannel => {
+    return supabase
+      .channel(`typing:${matchId}`)
+      .on('broadcast', { event: 'typing' }, (payload) => {
+        onTyping(payload.payload.userId)
+      })
+      .subscribe()
+  },
+
+  unsubscribeFromTyping: (channel: RealtimeChannel): void => {
     supabase.removeChannel(channel)
   },
 }

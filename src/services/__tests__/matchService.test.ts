@@ -109,6 +109,64 @@ describe('matchService', () => {
     })
   })
 
+  describe('unmatch', () => {
+    it('calls supabase delete on matches table with match id', async () => {
+      const matchId = 'match-123'
+      const mockEq = jest.fn()
+      const mockDelete = jest.fn().mockReturnValue({ eq: mockEq })
+
+      mockSupabase.from.mockReturnValue({
+        delete: mockDelete,
+      } as any)
+
+      Object.defineProperty(mockEq.mockReturnValue({}), 'then', {
+        value: (onFulfilled?: any, onRejected?: any) => {
+          return Promise.resolve({ error: null }).then(onFulfilled, onRejected)
+        },
+        writable: true,
+        configurable: true,
+      })
+
+      // Re-mock with proper thenable chain
+      const eqResult: any = {}
+      Object.defineProperty(eqResult, 'then', {
+        value: (onFulfilled?: any, onRejected?: any) => {
+          return Promise.resolve({ error: null }).then(onFulfilled, onRejected)
+        },
+        writable: true,
+        configurable: true,
+      })
+      mockEq.mockReturnValue(eqResult)
+
+      await matchService.unmatch(matchId)
+
+      expect(mockSupabase.from).toHaveBeenCalledWith('matches')
+      expect(mockDelete).toHaveBeenCalled()
+      expect(mockEq).toHaveBeenCalledWith('id', matchId)
+    })
+
+    it('throws when supabase returns an error', async () => {
+      const mockEq = jest.fn()
+      const mockDelete = jest.fn().mockReturnValue({ eq: mockEq })
+
+      mockSupabase.from.mockReturnValue({
+        delete: mockDelete,
+      } as any)
+
+      const eqResult: any = {}
+      Object.defineProperty(eqResult, 'then', {
+        value: (onFulfilled?: any, onRejected?: any) => {
+          return Promise.resolve({ error: new Error('delete failed') }).then(onFulfilled, onRejected)
+        },
+        writable: true,
+        configurable: true,
+      })
+      mockEq.mockReturnValue(eqResult)
+
+      await expect(matchService.unmatch('match-123')).rejects.toThrow('delete failed')
+    })
+  })
+
   describe('unsubscribeFromMatches', () => {
     it('removes the channel', () => {
       const channel = {} as any

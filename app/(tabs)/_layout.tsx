@@ -24,6 +24,12 @@ export default function TabsLayout() {
           title: 'Matches',
         }}
       />
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: 'Profile',
+        }}
+      />
     </Tabs>
   )
 }
