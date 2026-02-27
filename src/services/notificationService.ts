@@ -42,6 +42,11 @@ export const notificationService = {
     }
 
     const projectId = Constants.expoConfig?.extra?.eas?.projectId
+    if (!projectId || projectId === 'your-eas-project-id') {
+      console.log('Push notifications skipped: no EAS project ID configured')
+      return null
+    }
+
     const token = await Notifications.getExpoPushTokenAsync({
       projectId,
     })

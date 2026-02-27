@@ -62,26 +62,120 @@ VALUES
   ('d0000000-0000-0000-0000-000000000000', 'rooster', 'ultra_heavy', 'white', 'black', 'both', 100)
 ON CONFLICT (user_id) DO NOTHING;
 
--- Some existing swipes to create a few matches
+-- Swipes: mix of mutual matches, one-sided swipes, and left swipes
 INSERT INTO swipes (swiper_id, swiped_id, direction) VALUES
+  -- Alice <-> Bob: mutual match
   ('a1111111-1111-1111-1111-111111111111', 'b2222222-2222-2222-2222-222222222222', 'right'),
-  ('b2222222-2222-2222-2222-222222222222', 'a1111111-1111-1111-1111-111111111111', 'right'),  -- mutual = match!
+  ('b2222222-2222-2222-2222-222222222222', 'a1111111-1111-1111-1111-111111111111', 'right'),
+  -- Charlie <-> Dana: mutual match
   ('c3333333-3333-3333-3333-333333333333', 'd4444444-4444-4444-4444-444444444444', 'right'),
-  ('d4444444-4444-4444-4444-444444444444', 'c3333333-3333-3333-3333-333333333333', 'right'),  -- mutual = match!
+  ('d4444444-4444-4444-4444-444444444444', 'c3333333-3333-3333-3333-333333333333', 'right'),
+  -- Eli -> Fiona: one-sided (Fiona swiped left)
   ('e5555555-5555-5555-5555-555555555555', 'f6666666-6666-6666-6666-666666666666', 'right'),
-  ('f6666666-6666-6666-6666-666666666666', 'e5555555-5555-5555-5555-555555555555', 'left'),   -- no match
-  ('a7777777-7777-7777-7777-777777777777', 'b8888888-8888-8888-8888-888888888888', 'right')
+  ('f6666666-6666-6666-6666-666666666666', 'e5555555-5555-5555-5555-555555555555', 'left'),
+  -- Greg -> Hannah: one-sided right (Hannah hasn't swiped yet)
+  ('a7777777-7777-7777-7777-777777777777', 'b8888888-8888-8888-8888-888888888888', 'right'),
+  -- Hannah <-> Ivan: mutual match
+  ('b8888888-8888-8888-8888-888888888888', 'c9999999-9999-9999-9999-999999999999', 'right'),
+  ('c9999999-9999-9999-9999-999999999999', 'b8888888-8888-8888-8888-888888888888', 'right'),
+  -- Alice <-> Fiona: mutual match (cross-city, both have 100km range)
+  ('a1111111-1111-1111-1111-111111111111', 'f6666666-6666-6666-6666-666666666666', 'right'),
+  ('f6666666-6666-6666-6666-666666666666', 'a1111111-1111-1111-1111-111111111111', 'right'),
+  -- Julia -> Alice: one-sided (Alice hasn't swiped yet)
+  ('d0000000-0000-0000-0000-000000000000', 'a1111111-1111-1111-1111-111111111111', 'right'),
+  -- Dana swiped left on Eli
+  ('d4444444-4444-4444-4444-444444444444', 'e5555555-5555-5555-5555-555555555555', 'left')
 ON CONFLICT (swiper_id, swiped_id) DO NOTHING;
 
--- Some messages between matched users
-INSERT INTO messages (match_id, sender_id, content, created_at)
-SELECT m.id, 'a1111111-1111-1111-1111-111111111111', 'Hey! Saw you train at Gracie Barra. Want to get some rolls in this weekend?', now() - interval '2 hours'
+-- Profile photos (placeholder URLs - replace with real Supabase Storage URLs when running)
+INSERT INTO profile_photos (user_id, photo_url, position) VALUES
+  ('a1111111-1111-1111-1111-111111111111', 'https://picsum.photos/seed/alice1/400/600', 0),
+  ('a1111111-1111-1111-1111-111111111111', 'https://picsum.photos/seed/alice2/400/600', 1),
+  ('b2222222-2222-2222-2222-222222222222', 'https://picsum.photos/seed/bob1/400/600', 0),
+  ('b2222222-2222-2222-2222-222222222222', 'https://picsum.photos/seed/bob2/400/600', 1),
+  ('b2222222-2222-2222-2222-222222222222', 'https://picsum.photos/seed/bob3/400/600', 2),
+  ('c3333333-3333-3333-3333-333333333333', 'https://picsum.photos/seed/charlie1/400/600', 0),
+  ('d4444444-4444-4444-4444-444444444444', 'https://picsum.photos/seed/dana1/400/600', 0),
+  ('d4444444-4444-4444-4444-444444444444', 'https://picsum.photos/seed/dana2/400/600', 1),
+  ('d4444444-4444-4444-4444-444444444444', 'https://picsum.photos/seed/dana3/400/600', 2),
+  ('d4444444-4444-4444-4444-444444444444', 'https://picsum.photos/seed/dana4/400/600', 3),
+  ('e5555555-5555-5555-5555-555555555555', 'https://picsum.photos/seed/eli1/400/600', 0),
+  ('f6666666-6666-6666-6666-666666666666', 'https://picsum.photos/seed/fiona1/400/600', 0),
+  ('f6666666-6666-6666-6666-666666666666', 'https://picsum.photos/seed/fiona2/400/600', 1),
+  ('a7777777-7777-7777-7777-777777777777', 'https://picsum.photos/seed/greg1/400/600', 0),
+  ('a7777777-7777-7777-7777-777777777777', 'https://picsum.photos/seed/greg2/400/600', 1),
+  ('b8888888-8888-8888-8888-888888888888', 'https://picsum.photos/seed/hannah1/400/600', 0),
+  ('b8888888-8888-8888-8888-888888888888', 'https://picsum.photos/seed/hannah2/400/600', 1),
+  ('b8888888-8888-8888-8888-888888888888', 'https://picsum.photos/seed/hannah3/400/600', 2),
+  ('c9999999-9999-9999-9999-999999999999', 'https://picsum.photos/seed/ivan1/400/600', 0),
+  ('d0000000-0000-0000-0000-000000000000', 'https://picsum.photos/seed/julia1/400/600', 0),
+  ('d0000000-0000-0000-0000-000000000000', 'https://picsum.photos/seed/julia2/400/600', 1)
+ON CONFLICT (user_id, position) DO NOTHING;
+
+-- Messages: Alice <-> Bob (active conversation)
+INSERT INTO messages (match_id, sender_id, content, created_at, read_at)
+SELECT m.id, 'a1111111-1111-1111-1111-111111111111',
+  'Hey! Saw you train at ATOS. Want to get some rolls in this weekend?',
+  now() - interval '3 hours',
+  now() - interval '2 hours 50 minutes'
 FROM matches m WHERE m.user1_id = 'a1111111-1111-1111-1111-111111111111' AND m.user2_id = 'b2222222-2222-2222-2222-222222222222';
 
-INSERT INTO messages (match_id, sender_id, content, created_at)
-SELECT m.id, 'b2222222-2222-2222-2222-222222222222', 'For sure! I''m free Saturday arvo. Open mat at my gym starts at 2pm.', now() - interval '1 hour'
+INSERT INTO messages (match_id, sender_id, content, created_at, read_at)
+SELECT m.id, 'b2222222-2222-2222-2222-222222222222',
+  'For sure! I''m free Saturday arvo. Open mat at my gym starts at 2pm.',
+  now() - interval '2 hours 45 minutes',
+  now() - interval '2 hours 30 minutes'
 FROM matches m WHERE m.user1_id = 'a1111111-1111-1111-1111-111111111111' AND m.user2_id = 'b2222222-2222-2222-2222-222222222222';
 
-INSERT INTO messages (match_id, sender_id, content, created_at)
-SELECT m.id, 'c3333333-3333-3333-3333-333333333333', 'Oss! Keen to drill some De La Riva sweeps if you''re down?', now() - interval '30 minutes'
+INSERT INTO messages (match_id, sender_id, content, created_at, read_at)
+SELECT m.id, 'a1111111-1111-1111-1111-111111111111',
+  'Perfect! I''ll be there. Fair warning - my spider guard has been feeling dangerous lately 😤',
+  now() - interval '2 hours 20 minutes',
+  now() - interval '2 hours 10 minutes'
+FROM matches m WHERE m.user1_id = 'a1111111-1111-1111-1111-111111111111' AND m.user2_id = 'b2222222-2222-2222-2222-222222222222';
+
+INSERT INTO messages (match_id, sender_id, content, created_at, read_at)
+SELECT m.id, 'b2222222-2222-2222-2222-222222222222',
+  'Haha good luck with that against my leg locks! See you Saturday 🤙',
+  now() - interval '2 hours',
+  now() - interval '1 hour 50 minutes'
+FROM matches m WHERE m.user1_id = 'a1111111-1111-1111-1111-111111111111' AND m.user2_id = 'b2222222-2222-2222-2222-222222222222';
+
+INSERT INTO messages (match_id, sender_id, content, created_at, read_at)
+SELECT m.id, 'a1111111-1111-1111-1111-111111111111',
+  'Just to confirm - 2pm at ATOS Melbourne right?',
+  now() - interval '30 minutes',
+  NULL  -- unread
+FROM matches m WHERE m.user1_id = 'a1111111-1111-1111-1111-111111111111' AND m.user2_id = 'b2222222-2222-2222-2222-222222222222';
+
+-- Messages: Charlie <-> Dana (just getting started)
+INSERT INTO messages (match_id, sender_id, content, created_at, read_at)
+SELECT m.id, 'c3333333-3333-3333-3333-333333333333',
+  'Oss! Keen to drill some De La Riva sweeps if you''re down?',
+  now() - interval '1 hour',
+  now() - interval '55 minutes'
 FROM matches m WHERE m.user1_id = 'c3333333-3333-3333-3333-333333333333' AND m.user2_id = 'd4444444-4444-4444-4444-444444444444';
+
+INSERT INTO messages (match_id, sender_id, content, created_at, read_at)
+SELECT m.id, 'd4444444-4444-4444-4444-444444444444',
+  'Always! That''s literally my thing haha. I''m at Checkmat most evenings. Drop in anytime.',
+  now() - interval '50 minutes',
+  now() - interval '45 minutes'
+FROM matches m WHERE m.user1_id = 'c3333333-3333-3333-3333-333333333333' AND m.user2_id = 'd4444444-4444-4444-4444-444444444444';
+
+INSERT INTO messages (match_id, sender_id, content, created_at, read_at)
+SELECT m.id, 'c3333333-3333-3333-3333-333333333333',
+  'Sick! Tuesday work? I finish work at 5 so could make it by 6.',
+  now() - interval '40 minutes',
+  NULL  -- unread
+FROM matches m WHERE m.user1_id = 'c3333333-3333-3333-3333-333333333333' AND m.user2_id = 'd4444444-4444-4444-4444-444444444444';
+
+-- Messages: Hannah <-> Ivan (new match, first message)
+INSERT INTO messages (match_id, sender_id, content, created_at, read_at)
+SELECT m.id, 'c9999999-9999-9999-9999-999999999999',
+  'Hey Hannah! Saw you''re Alliance Brisbane - I''ve been wanting to visit. Mind if I drop in for an open mat?',
+  now() - interval '10 minutes',
+  NULL  -- unread
+FROM matches m WHERE m.user1_id = 'b8888888-8888-8888-8888-888888888888' AND m.user2_id = 'c9999999-9999-9999-9999-999999999999';
+
+-- Alice <-> Fiona match has no messages yet (fresh match to test empty chat state)

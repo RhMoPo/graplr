@@ -1,9 +1,9 @@
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 import { Slot, useRouter, useSegments } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
-import { StyleSheet } from 'react-native'
+import { ActivityIndicator, StyleSheet, View } from 'react-native'
 import * as Notifications from 'expo-notifications'
 import { useAuthStore } from '../src/stores/authStore'
 import { useProfileStore } from '../src/stores/profileStore'
@@ -22,7 +22,7 @@ export default function RootLayout() {
   useEffect(() => {
     if (isAuthenticated) {
       fetchProfile().then(() => {
-        useNotificationStore.getState().registerAndSave()
+        useNotificationStore.getState().registerAndSave().catch(() => {})
       })
     }
   }, [isAuthenticated])
@@ -56,6 +56,14 @@ export default function RootLayout() {
     }
   }, [isAuthenticated, isLoading, profile, segments])
 
+  if (isLoading) {
+    return (
+      <View style={styles.loading}>
+        <ActivityIndicator size="large" color="#E85D2C" />
+      </View>
+    )
+  }
+
   return (
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
@@ -69,5 +77,11 @@ export default function RootLayout() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
+  },
+  loading: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#0A0A0A',
   },
 })
